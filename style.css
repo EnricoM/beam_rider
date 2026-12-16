@@ -38,6 +38,11 @@ h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 48px); line-height
 h1 span { color: var(--cyan); }
 .masthead-note { color: var(--muted); font-size: 12px; line-height: 1.5; text-align: right; margin: 0; }
 .masthead-note strong { color: var(--ice); font-weight: 400; }
+.masthead-actions { display: flex; align-items: center; gap: 20px; }
+.sound-button { min-height: 44px; min-width: 90px; border: 1px solid #47707a; background: #123744; font-size: 12px; padding: 0 10px; }
+.sound-button span { color: var(--cyan); margin-left: 5px; }
+.sound-button[aria-pressed="false"] span { color: var(--muted); }
+.sound-button:not(:disabled):hover { background: #21515a; }
 .game-layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 35px; align-items: start; }
 .game-section { min-width: 0; width: min(100%, calc((100svh - 190px) * 720 / 760)); justify-self: center; }
 .mobile-readouts { display: none; }
@@ -112,6 +117,11 @@ kbd { font: 11px var(--mono); color: var(--ice); background: #24444c; border: 1p
   .masthead-note { display: none; }
 }
 @media (max-width: 380px) {
+  .masthead { gap: 8px; }
+  .brand { gap: 8px; }
+  .brand-mark { width: 32px; height: 32px; flex: none; }
+  h1 { font-size: 28px; }
+  .sound-button { min-width: 72px; padding: 0 7px; }
   .instrument-top, .instrument-bottom { font-size: 8px; letter-spacing: .03em; }
   .side-panel { column-gap: 10px; }
   .readouts strong { font-size: 18px; }

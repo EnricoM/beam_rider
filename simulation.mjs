@@ -38,8 +38,15 @@ export function update(state, dt, random = Math.random) {
     events.push({ type: 'wave', wave: state.wave });
   }
   if (state.spawnIn <= 0) {
-    const type = random() < 0.27 ? 'hazard' : 'enemy';
-    state.entities.push({ type, lane: Math.floor(random() * LANES), z: 0 });
+    let type = random() < 0.27 ? 'hazard' : 'enemy';
+    const lane = Math.floor(random() * LANES);
+    if (type === 'enemy' && state.wave >= 2 && random() < 0.4) type = 'skater';
+    const entity = { type, lane, z: 0 };
+    if (type === 'skater') {
+      const direction = lane === 0 ? 1 : lane === LANES - 1 ? -1 : (random() < .5 ? -1 : 1);
+      entity.targetLane = lane + direction;
+    }
+    state.entities.push(entity);
     state.spawnIn += Math.max(0.55, 1.45 - (state.wave - 1) * 0.09) * (0.8 + random() * 0.4);
   }
   if (state.beaconIn <= 0) {
@@ -51,12 +58,16 @@ export function update(state, dt, random = Math.random) {
   for (const entity of state.entities) {
     entity.previousZ = entity.z;
     entity.z += speed * dt * (entity.type === 'hazard' ? 0.82 : 1);
+    if (entity.type === 'skater' && entity.targetLane !== undefined && entity.z >= .55) {
+      entity.lane = entity.targetLane;
+      delete entity.targetLane;
+    }
   }
   for (const shot of state.shots) {
     const previousZ = shot.z;
     shot.z -= 1.05 * dt;
     const target = state.entities
-      .filter(entity => entity.type === 'enemy' && !entity.removed && entity.lane === shot.lane &&
+      .filter(entity => (entity.type === 'enemy' || entity.type === 'skater') && !entity.removed && entity.lane === shot.lane &&
         previousZ >= entity.previousZ && shot.z <= entity.z)
       .sort((a, b) => b.z - a.z)[0];
     if (target) {

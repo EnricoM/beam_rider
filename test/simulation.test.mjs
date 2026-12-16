@@ -76,3 +76,50 @@ test('spawns use supplied randomness and new games reset all progress', () => {
   assert.equal(newGame().score, 0);
   assert.equal(newGame().lives, 3);
 });
+
+test('skaters appear only from wave two and show a target before switching once', () => {
+  const firstWave = quietGame();
+  firstWave.spawnIn = 0;
+  update(firstWave, .01, () => .5);
+  assert.equal(firstWave.entities[0].type, 'enemy');
+
+  const state = quietGame();
+  state.wave = 2;
+  state.spawnIn = 0;
+  const rolls = [.5, .5, .1, .1, .5];
+  update(state, .01, () => rolls.shift() ?? .5);
+  const skater = state.entities[0];
+  assert.equal(skater.type, 'skater');
+  assert.equal(skater.lane, 2);
+  assert.equal(skater.targetLane, 1);
+  skater.z = .54;
+  update(state, .05);
+  assert.equal(skater.lane, 2);
+  update(state, .05);
+  assert.equal(skater.lane, 1);
+  assert.equal(skater.targetLane, undefined);
+  update(state, .1);
+  assert.equal(skater.lane, 1);
+});
+
+test('shots and collisions use a skater’s current displayed lane', () => {
+  const state = quietGame();
+  const skater = { type: 'skater', lane: 2, targetLane: 1, z: .6 };
+  state.entities.push(skater);
+  state.shots.push({ lane: 2, z: .7 });
+  update(state, .15);
+  assert.equal(skater.lane, 1);
+  assert.equal(state.score, 0);
+  state.shots.push({ lane: 1, z: .85 });
+  assert.ok(update(state, .2).some(event => event.type === 'hit'));
+  assert.equal(state.score, 100);
+
+  state.entities.push({ type: 'skater', lane: 2, targetLane: 1, z: .95 });
+  state.lane = 2;
+  update(state, .2);
+  assert.equal(state.lives, 3);
+  state.entities.push({ type: 'skater', lane: 2, targetLane: 1, z: .95 });
+  state.lane = 1;
+  update(state, .2);
+  assert.equal(state.lives, 2);
+});

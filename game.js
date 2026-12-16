@@ -1,11 +1,12 @@
 import { LANES, MAX_LIVES, newGame, move, shoot, update } from './simulation.mjs';
+import { createSound } from './sound.mjs';
 
 const canvas = document.querySelector('#game');
 const ctx = canvas.getContext('2d');
 const elements = Object.fromEntries(
   ['overlay', 'overlay-kicker', 'overlay-title', 'overlay-text', 'start', 'pause', 'restart',
     'score', 'wave', 'lives', 'beacons', 'meter', 'sector', 'status', 'left', 'right', 'fire',
-    'mobile-score', 'mobile-wave', 'mobile-lives', 'mobile-pause']
+    'mobile-score', 'mobile-wave', 'mobile-lives', 'mobile-pause', 'sound']
     .map(id => [id, document.getElementById(id)])
 );
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,9 +16,31 @@ let frame = 0;
 let lastTime = 0;
 let held = new Set();
 let moveCooldown = 0;
+let audioGeneration = 0;
+const sound = createSound(() => {
+  syncSound();
+  say('Sound unavailable. You can continue playing.');
+});
 
 function say(message) {
   elements.status.textContent = message;
+}
+
+function syncSound() {
+  elements.sound.setAttribute('aria-pressed', String(sound.enabled && !sound.unavailable));
+  elements.sound.disabled = sound.unavailable;
+  elements.sound.querySelector('span').textContent = sound.unavailable ? 'Unavailable' : sound.enabled ? 'On' : 'Off';
+}
+
+function activateSound(effect) {
+  const generation = ++audioGeneration;
+  sound.activate().then(ready => {
+    if (ready && generation === audioGeneration && mode === 'playing' && !document.hidden) sound.play(effect);
+  });
+}
+
+function fire() {
+  if (shoot(state)) sound.play('shot');
 }
 
 function sync() {
@@ -46,6 +69,7 @@ function showOverlay(kicker, title, text, button) {
 }
 
 function start() {
+  sound.stop();
   if (mode === 'ready' || mode === 'over') state = newGame();
   mode = 'playing';
   held.clear();
@@ -54,12 +78,15 @@ function start() {
   elements.overlay.hidden = true;
   sync();
   say(`Wave ${state.wave}. Run started.`);
+  activateSound('launch');
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(loop);
 }
 
 function pause() {
   if (mode !== 'playing') return;
+  audioGeneration++;
+  sound.stop();
   mode = 'paused';
   held.clear();
   cancelAnimationFrame(frame);
@@ -88,13 +115,17 @@ function loop(time) {
       moveCooldown = 0.17;
     }
   }
-  if (held.has('fire')) shoot(state);
+  if (held.has('fire')) fire();
   for (const event of update(state, dt)) {
-    if (event.type === 'wave') say(`Wave ${event.wave}.`);
-    if (event.type === 'beacon') say(`Beacon recovered. Score ${state.score}.`);
-    if (event.type === 'damage') say(`Hull hit. ${event.lives} lives remaining.`);
+    if (event.type === 'hit') sound.play('hit');
+    if (event.type === 'wave') { sound.play('wave'); say(`Wave ${event.wave}.`); }
+    if (event.type === 'beacon') { sound.play('beacon'); say(`Beacon recovered. Score ${state.score}.`); }
+    if (event.type === 'damage') { sound.play('damage'); say(`Hull hit. ${event.lives} lives remaining.`); }
     if (event.type === 'gameover') {
       mode = 'over';
+      audioGeneration++;
+      sound.stop();
+      sound.play('gameover');
       held.clear();
       showOverlay('Transmission ended', 'Run complete', `You scored ${state.score} points and recovered ${state.beacons} beacons.`, 'Play again');
       say(`Run complete. Score ${state.score}. Wave ${state.wave}.`);
@@ -189,6 +220,17 @@ function draw() {
     if (entity.type === 'enemy') {
       polygon([[0, -s], [s * .9, -s * .2], [s * .7, s * .55], [0, s], [-s * .7, s * .55], [-s * .9, -s * .2]], '#652f32', '#ef9782', 2);
       line(-s * .5, 0, s * .5, 0, '#ffd1ae', 2);
+    } else if (entity.type === 'skater') {
+      polygon([[0, -s], [s * 1.15, 0], [s * .5, s * .25], [0, s], [-s * .5, s * .25], [-s * 1.15, 0]], '#653a38', '#ffe1b9', 2);
+      line(-s * .35, -s * .2, s * .35, s * .2, '#ffe1b9', 2);
+      line(-s * .35, s * .2, s * .35, -s * .2, '#ffe1b9', 2);
+      if (entity.targetLane !== undefined) {
+        const direction = entity.targetLane - entity.lane;
+        const y = -s * 1.4;
+        line(-direction * s * .5, y, direction * s * .8, y, '#ffe1b9', 2);
+        line(direction * s * .8, y, direction * s * .35, y - s * .35, '#ffe1b9', 2);
+        line(direction * s * .8, y, direction * s * .35, y + s * .35, '#ffe1b9', 2);
+      }
     } else if (entity.type === 'hazard') {
       polygon([[0, -s], [s * .8, s * .65], [s * .28, s], [-s * .85, s * .6]], '#2b5961', '#b9e8e1', 2);
       line(0, -s, -s * .15, s * .65, '#b9e8e1', 1);
@@ -224,6 +266,12 @@ elements.start.addEventListener('click', start);
 elements.pause.addEventListener('click', () => mode === 'playing' ? pause() : start());
 elements['mobile-pause'].addEventListener('click', () => mode === 'playing' ? pause() : start());
 elements.restart.addEventListener('click', restart);
+elements.sound.addEventListener('click', () => {
+  sound.setEnabled(!sound.enabled);
+  audioGeneration++;
+  syncSound();
+  if (sound.enabled && mode === 'playing') activateSound('beacon');
+});
 
 const keyActions = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ' ': 'fire' };
 window.addEventListener('keydown', event => {
@@ -243,7 +291,13 @@ window.addEventListener('keyup', event => {
   if (action) held.delete(action);
 });
 window.addEventListener('blur', () => { held.clear(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    audioGeneration++;
+    sound.stop();
+    pause();
+  }
+});
 
 for (const action of ['left', 'right', 'fire']) {
   const button = elements[action];
@@ -258,11 +312,12 @@ for (const action of ['left', 'right', 'fire']) {
   }
   button.addEventListener('click', event => {
     if (event.detail !== 0 || mode !== 'playing') return;
-    if (action === 'fire') shoot(state);
+    if (action === 'fire') fire();
     else move(state, action === 'left' ? -1 : 1);
     draw();
   });
 }
 reducedMotion.addEventListener('change', draw);
 sync();
+syncSound();
 draw();
