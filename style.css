@@ -1,0 +1,119 @@
+:root {
+  color-scheme: dark;
+  --abyss: #061d29;
+  --deep: #103743;
+  --ice: #e1f4ef;
+  --cyan: #9be5e5;
+  --muted: #9ab9bb;
+  --coral: #e47b68;
+  --brass: #c6a86f;
+  --line: #28515a;
+  --font: "Trebuchet MS", "Segoe UI", sans-serif;
+  --display: "Arial Narrow", "Franklin Gothic Medium", "Trebuchet MS", sans-serif;
+  --mono: "Lucida Console", "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 280px;
+  background: radial-gradient(ellipse at 50% -25%, #1c4d56 0, var(--abyss) 55%);
+  color: var(--ice);
+  font-family: var(--font);
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
+button:disabled { opacity: .4; cursor: not-allowed; }
+.console { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 38px 0 42px; }
+.masthead { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 27px; }
+.brand { display: flex; gap: 16px; align-items: center; }
+.brand-mark { width: 43px; height: 43px; display: grid; place-items: center; position: relative; border: 1px solid var(--brass); transform: rotate(45deg); }
+.brand-mark i { position: absolute; background: var(--brass); width: 23px; height: 1px; }
+.brand-mark i:nth-child(2) { transform: rotate(60deg); }
+.brand-mark i:nth-child(3) { transform: rotate(-60deg); }
+.eyebrow, .panel-heading, .instrument-top, .instrument-bottom, .overlay-kicker, .label, .footer-note {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+}
+.eyebrow { color: var(--brass); margin: 0 0 5px; }
+h1 { font-family: var(--display); font-size: clamp(32px, 5vw, 48px); line-height: .96; letter-spacing: -.035em; margin: 0; font-weight: 800; }
+h1 span { color: var(--cyan); }
+.masthead-note { color: var(--muted); font-size: 12px; line-height: 1.5; text-align: right; margin: 0; }
+.masthead-note strong { color: var(--ice); font-weight: 400; }
+.game-layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 35px; align-items: start; }
+.game-section { min-width: 0; width: min(100%, calc((100svh - 190px) * 720 / 760)); justify-self: center; }
+.mobile-readouts { display: none; }
+.instrument-top, .instrument-bottom { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); }
+.instrument-top { padding: 0 2px 10px; }
+.instrument-top span:last-child { text-align: right; }
+.live-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); margin-right: 7px; vertical-align: 1px; }
+.playfield { position: relative; background: #071d28; border: 1px solid #47707a; padding: 5px; box-shadow: 0 20px 70px #0005, inset 0 0 0 1px #0a2833; }
+canvas { display: block; width: 100%; aspect-ratio: 720 / 760; height: auto; background: #061925; }
+.overlay { position: absolute; inset: 5px; display: grid; place-items: center; text-align: center; background: linear-gradient(180deg, #061d2955, #061d29c9 37%, #061d29ed); padding: 20px; }
+.overlay[hidden] { display: none; }
+.overlay-content { max-width: 310px; }
+.overlay-symbol { display: inline-grid; place-items: center; color: var(--brass); font-size: 36px; width: 62px; height: 62px; border: 1px solid #b69b6b; transform: rotate(45deg); margin: 0 0 28px; }
+.overlay-kicker { color: var(--brass); margin: 0 0 9px; }
+.overlay h2 { font: 800 clamp(28px, 5vw, 43px)/1 var(--display); margin: 0; letter-spacing: -.03em; }
+.overlay p:not(.overlay-kicker) { color: #c0d8d6; font-size: 14px; line-height: 1.6; margin: 14px 0 22px; }
+.primary-button { background: var(--cyan); color: #082631; border: 0; padding: 14px 18px; min-height: 48px; min-width: 165px; font-weight: 800; text-align: left; }
+.primary-button span { float: right; font-size: 18px; }
+.primary-button:hover { background: var(--ice); }
+.instrument-bottom { padding: 10px 2px 0; font-size: 9px; }
+.instrument-bottom b { color: var(--brass); }
+.side-panel { border-top: 1px solid var(--line); }
+.panel-heading { display: flex; justify-content: space-between; color: var(--cyan); padding: 14px 0; }
+.panel-number { color: var(--muted); }
+.score-block { padding: 22px 0 25px; border-bottom: 1px solid var(--line); }
+.label { display: block; color: var(--muted); }
+.score-block strong { display: block; margin: 10px 0 2px; font: 400 42px/1 var(--mono); letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+.score-caption { color: var(--muted); font-size: 11px; }
+.readouts { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
+.readouts > div { padding: 21px 0; }
+.readouts > div + div { border-left: 1px solid var(--line); padding-left: 22px; }
+.readouts strong { display: block; margin-top: 11px; font: 25px/1 var(--mono); color: var(--ice); }
+.signal-meter { padding: 21px 0; border-bottom: 1px solid var(--line); }
+.signal-meter > div:first-child { display: flex; justify-content: space-between; align-items: center; }
+.signal-meter strong { font: 16px var(--mono); color: var(--brass); }
+.meter-track { height: 4px; background: #24434a; margin: 13px 0 10px; }
+.meter-track span { display: block; width: 0; height: 100%; background: var(--brass); }
+.signal-meter p, .instruction-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.control-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 20px 0; }
+.control-bar button { min-height: 43px; border: 1px solid #47707a; background: #123744; text-align: left; padding: 0 12px; font-size: 12px; }
+.control-bar button span { float: right; color: var(--cyan); font-size: 16px; }
+.control-bar button:not(:disabled):hover { background: #21515a; }
+.instructions { border-top: 1px solid var(--line); }
+.instructions p:not(.instruction-note) { font-size: 12px; color: #c1d9d7; line-height: 2; margin: 0 0 7px; }
+kbd { font: 11px var(--mono); color: var(--ice); background: #24444c; border: 1px solid #54747a; padding: 3px 5px; white-space: nowrap; }
+.instruction-note { padding-top: 12px; }
+.footer-note { color: #819fa2; margin: 34px 0 0; display: flex; justify-content: space-between; line-height: 1.5; }
+.footer-note span { color: var(--brass); font-size: 18px; }
+.touch-controls { display: none; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px; margin-top: 18px; }
+.touch-controls button { min-height: 62px; background: #123744; border: 1px solid #47707a; touch-action: manipulation; display: flex; align-items: center; justify-content: center; gap: 9px; }
+.touch-controls button > span { font-size: 25px; line-height: 1; }
+.touch-controls small { font-size: 12px; }
+.touch-controls .fire-button { border-color: #b98f73; color: #ffe4d5; background: #553d3b; }
+.touch-controls button:active { background: #27606a; }
+.status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width: 780px) {
+  .console { width: min(650px, calc(100% - 28px)); padding-top: 24px; }
+  .game-layout { grid-template-columns: minmax(0, 1fr); gap: 25px; }
+  .game-section { width: 100%; }
+  .mobile-readouts { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 3px 0 9px; color: var(--muted); font: 10px var(--mono); }
+  .mobile-readouts strong { color: var(--ice); font-size: 12px; }
+  .mobile-readouts button { border: 1px solid #47707a; background: #123744; min-height: 32px; padding: 0 9px; font-size: 11px; }
+  .touch-controls { display: grid; }
+  .side-panel { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
+  .side-panel > .panel-heading, .instructions, .footer-note { grid-column: 1 / -1; }
+  .score-block { padding: 17px 0; }
+  .score-block strong { font-size: clamp(28px, 7vw, 40px); }
+  .readouts { border-bottom: 1px solid var(--line); }
+  .readouts > div + div { padding-left: 12px; }
+  .signal-meter { border-bottom: 0; }
+  .control-bar { align-content: center; }
+  .masthead-note { display: none; }
+}
+@media (max-width: 380px) {
+  .instrument-top, .instrument-bottom { font-size: 8px; letter-spacing: .03em; }
+  .side-panel { column-gap: 10px; }
+  .readouts strong { font-size: 18px; }
+}
+@media (pointer: coarse) and (min-width: 781px) { .touch-controls { display: grid; } }

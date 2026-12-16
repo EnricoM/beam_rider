@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061d29">
+  <title>Signal Drift — Arctic arcade</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="game.js"></script>
+</head>
+<body>
+  <main class="console">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div>
+          <p class="eyebrow">An arctic arcade transmission</p>
+          <h1>Signal <span>Drift</span></h1>
+        </div>
+      </div>
+      <p class="masthead-note">Find the signal.<br><strong>Stay in the drift.</strong></p>
+    </header>
+
+    <div class="game-layout">
+      <section class="game-section" aria-label="Game">
+        <div class="instrument-top">
+          <span><span class="live-dot"></span> Navigation field</span>
+          <span>North Atlantic / sector <span id="sector">01</span></span>
+        </div>
+        <div class="mobile-readouts">
+          <span>Score <strong id="mobile-score">000000</strong></span>
+          <span>Wave <strong id="mobile-wave">01</strong></span>
+          <span>Hull <strong id="mobile-lives">3</strong></span>
+          <button type="button" id="mobile-pause" disabled>Pause</button>
+        </div>
+        <div class="playfield">
+          <canvas id="game" width="720" height="760" aria-label="Arcade playfield" aria-describedby="instructions">
+            Your browser does not support canvas.
+          </canvas>
+          <div class="overlay" id="overlay">
+            <div class="overlay-content">
+              <span class="overlay-symbol" aria-hidden="true">✳</span>
+              <p class="overlay-kicker" id="overlay-kicker">Transmission ready</p>
+              <h2 id="overlay-title">Into the drift</h2>
+              <p id="overlay-text">A signal is waiting beyond the ice. Keep moving, clear the way, and bring it home.</p>
+              <button type="button" class="primary-button" id="start">Begin run <span aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="instrument-bottom">
+          <span>Signal drift <b> / </b> navigation system</span>
+          <span>Keep the channel clear</span>
+        </div>
+        <div class="touch-controls" aria-label="Game controls">
+          <button type="button" id="left" aria-label="Move left"><span aria-hidden="true">←</span><small>Left</small></button>
+          <button type="button" id="right" aria-label="Move right"><span aria-hidden="true">→</span><small>Right</small></button>
+          <button type="button" id="fire" class="fire-button" aria-label="Fire"><span aria-hidden="true">✳</span><small>Fire</small></button>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <div class="panel-heading">
+          <span>Field log</span>
+          <span class="panel-number">SD / 01</span>
+        </div>
+        <div class="score-block">
+          <span class="label">Score</span>
+          <strong id="score">000000</strong>
+          <span class="score-caption">Points earned this run</span>
+        </div>
+        <div class="readouts">
+          <div><span class="label">Wave</span><strong id="wave">01</strong></div>
+          <div><span class="label">Hull</span><strong id="lives">3 / 3</strong></div>
+        </div>
+        <div class="signal-meter">
+          <div><span class="label">Beacon recovery</span><strong id="beacons">0</strong></div>
+          <div class="meter-track" aria-hidden="true"><span id="meter"></span></div>
+          <p>Catch the brass signals for bonus points.</p>
+        </div>
+        <div class="control-bar">
+          <button type="button" id="pause" disabled>Pause <span>Ⅱ</span></button>
+          <button type="button" id="restart" disabled>Restart <span>↻</span></button>
+        </div>
+        <div class="instructions" id="instructions">
+          <div class="panel-heading"><span>How to navigate</span><span>↗</span></div>
+          <p><kbd>←</kbd> <kbd>→</kbd> or <kbd>A</kbd> <kbd>D</kbd> to change lanes</p>
+          <p><kbd>Space</kbd> to fire · <kbd>P</kbd> to pause</p>
+          <p class="instruction-note">Shoot coral contacts. Avoid ice hazards. Collect brass beacons before they pass.</p>
+        </div>
+        <p class="footer-note">Made for the long way home <span>✳</span></p>
+      </aside>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>
